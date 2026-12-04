@@ -11,7 +11,7 @@
 | UI | React 18 + TypeScript |
 | 스타일 | 일반 CSS + CSS 변수(02 문서 색상 토큰) |
 | 상태 | React state + 커스텀 훅 (`useBookings`) — 외부 상태 라이브러리 없음 |
-| 저장 | localStorage (`room-booking:bookings`, `room-booking:booker`) |
+| 저장 | Supabase `public.bookings` + Realtime (예약자 이름만 localStorage `room-booking:booker`) |
 | 테스트 | Vitest (도메인 로직: 슬롯·겹침·빈 방 계산) |
 
 ### 폴더 구조
@@ -19,7 +19,9 @@
 src/
   components/   Sidebar, DateNav, BookingGrid, 모달, Toast
   domain/       회의실 목록, 슬롯·겹침·빈 방 계산 (순수 함수 + 테스트)
-  hooks/        useBookings, useNow, useBookerName
+  hooks/        useBookings(Supabase 조회·실시간), useNow, useBookerName
+  lib/          Supabase 클라이언트
+supabase/       schema.sql (테이블·겹침 제약·RLS·Realtime)
   styles/       토큰·전역 CSS
 ```
 
@@ -31,6 +33,7 @@ src/
 | M2 | 예약 생성·저장 | 빈 칸 클릭 → 모달 → 저장 → 새로고침 후에도 유지, 겹침 차단 | 30분 |
 | M3 | 드래그 범위 선택 | 같은 방 열에서 드래그로 1시간 이상 예약 (모바일: 탭 2번) | 25분 |
 | M4 | 상세·취소·날짜 이동 | 블록 클릭 → 상세/취소, ◀▶오늘 이동, 지난 칸 비활성 | 20분 |
+| M4.5 | Supabase 전환 (추가) | 여러 기기에서 같은 예약이 보이고 실시간 반영, 동시 예약 시 DB가 겹침 거부 | 30분 |
 | M5 | 지금 빈 방 + 즉시 예약 | 사이드바에 빈 방·"~까지"·[30분][1시간] 동작, 1분마다 갱신 | 25분 |
 | M6 | 반응형·토스트·접근성 | 900px 미만 레이아웃, 토스트, 키보드·aria | 20분 |
 | M7 | 최종 QA | 체크리스트 통과, README | 20분 |
@@ -58,6 +61,11 @@ src/
 - 할 일: DetailModal + confirm 취소, DateNav 이동, 과거 날짜·지난 슬롯 `past` 처리, 현재 시각 선
 - 검증: 자동 past 판정 테스트 / 수동 취소 후 새로고침
 
+### M4.5 — Supabase 전환 (사용자 요청으로 추가)
+- 할 일: `supabase/schema.sql`(exclusion 제약으로 겹침 차단, RLS: select/insert/delete 허용), `.env.example`, Supabase 클라이언트, `useBookings(dateKey)` 비동기·Realtime 구독, 저장·취소 실패 메시지, 환경 변수 없을 때 안내 화면
+- 완료 조건: 두 브라우저 창에서 한쪽 예약이 다른 쪽에 새로고침 없이 나타남, 같은 칸 동시 예약 시 한쪽만 성공
+- 검증: 자동 행 매핑 테스트 / 수동 두 창 동시 확인
+
 ### M5 — 지금 빈 방 + 즉시 예약 (차별점)
 - 할 일: `getFreeRoomsNow(now)`(빈 방·until·남은 분), `useNow`(1분 tick), [30분][1시간] 즉시 예약(현재 슬롯 내림), 남은 시간 부족 시 버튼 비활성, 운영 시간 밖 안내
 - 완료 조건: **앱을 열면 첫 화면에 빈 방이 보이고, 2탭 이내로 예약 완료** (P1, P3)
@@ -79,7 +87,6 @@ src/
 ## 5. v2로 미루는 것
 | 항목 | 이유 |
 |---|---|
-| 서버/DB 공유 | 반나절 예산, localStorage 선택 |
 | 반복 예약 | 데이터 모델 확장 필요 |
 | 회의실 관리 화면 | 고정 목록으로 충분 |
 | 로그인·본인만 취소 | 이름 입력으로 대체 |

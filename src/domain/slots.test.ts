@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, buildSlots, formatDateLabel, minutesToTime, SLOTS, timeToMinutes, toDateKey } from './slots'
+import { addDays, buildSlots, currentSlotStart, formatDateLabel, isPastSlot, minutesToTime, SLOTS, timeToMinutes, toDateKey } from './slots'
 
 describe('slots', () => {
   it('09:00~18:30, 30분 단위 20칸', () => {
@@ -27,5 +27,25 @@ describe('dates', () => {
 
   it('요일 포함 라벨', () => {
     expect(formatDateLabel('2026-12-04')).toBe('2026.12.04 (금)')
+  })
+})
+
+describe('past slots', () => {
+  const now = new Date(2026, 11, 4, 13, 47)
+
+  it('현재 슬롯은 30분 단위 내림', () => {
+    expect(currentSlotStart(now)).toBe('13:30')
+    expect(currentSlotStart(new Date(2026, 11, 4, 9, 0))).toBe('09:00')
+  })
+
+  it('오늘: 현재 슬롯 이전만 지남, 진행 중 슬롯은 열림', () => {
+    expect(isPastSlot('2026-12-04', '13:00', now)).toBe(true)
+    expect(isPastSlot('2026-12-04', '13:30', now)).toBe(false)
+    expect(isPastSlot('2026-12-04', '14:00', now)).toBe(false)
+  })
+
+  it('과거 날짜는 전부 지남, 미래 날짜는 전부 열림', () => {
+    expect(isPastSlot('2026-12-03', '18:30', now)).toBe(true)
+    expect(isPastSlot('2026-12-05', '09:00', now)).toBe(false)
   })
 })

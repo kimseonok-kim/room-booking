@@ -1,4 +1,8 @@
-export function Sidebar() {
+interface Props {
+  bookerName: string
+}
+
+export function Sidebar({ bookerName }: Props) {
   return (
     <aside className="sidebar">
       <div className="brand">ROOM BOOKING</div>
@@ -8,7 +12,9 @@ export function Sidebar() {
       </div>
       {/* M5에서 빈 방 목록 + 즉시 예약 구현 */}
       <div className="placeholder">빈 방 목록이 여기에 표시됩니다.</div>
-      <div className="booker">예약자: –</div>
+      <div className="booker">
+        예약자: <b>{bookerName || '–'}</b>
+      </div>
     </aside>
   )
 }

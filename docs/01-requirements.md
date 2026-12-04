@@ -9,7 +9,7 @@
 | 목적 | 팀 내부 툴 (가정) |
 | 디바이스 | 반응형 — 데스크톱 중심, 모바일에서도 확인·예약 가능 (가정) |
 | 스택 | React + TypeScript + Vite (가정) |
-| 저장 | localStorage (단일 브라우저, 서버 없음) |
+| 저장 | Supabase (Postgres + Realtime) — 팀원 간 공유, 실시간 반영 (2026-12-04 변경, 기존 localStorage) |
 | 시간 예산 | 반나절 (가정) |
 
 ## 2. 주 사용자와 사용 상황
@@ -33,7 +33,7 @@
 | 엔티티 | 필드 | 비고 |
 |---|---|---|
 | Room | id, name, capacity, equipment[] | 코드에 고정 3~5개 |
-| Booking | id, roomId, date(YYYY-MM-DD), start, end(30분 단위 "HH:mm"), title, bookerName, createdAt | localStorage 저장 |
+| Booking | id, roomId, date(YYYY-MM-DD), start, end(30분 단위 "HH:mm"), title, bookerName, createdAt | Supabase `public.bookings` (겹침은 DB 제약으로도 차단) |
 
 ## 6. 차별점 (1개)
 > 앱을 열자마자 **"지금 바로 비어 있는 방"**이 보이고, 한 번의 탭으로 지금부터 30분/1시간 예약할 수 있다.
@@ -42,7 +42,6 @@
 
 ## 7. 범위 제외 (Out of Scope)
 - 로그인·권한 관리 (이름 입력으로 대체)
-- 여러 사용자 간 실시간 공유 / 서버·DB
 - 반복 예약 (매주 같은 시간)
 - 회의실 추가·수정 관리 화면
 - 캘린더(Google/Outlook) 연동, 알림
@@ -63,3 +62,5 @@
 - 운영 시간 09:00~19:00, 30분 단위
 - 회의실은 고정 목록 4개 (이름·수용 인원·장비)
 - 과거 시간 슬롯은 예약 불가
+- (변경) 저장은 Supabase, 로그인 없이 anon 키로 누구나 조회·예약·취소 (RLS 정책으로 수정만 막음)
+- 예약자 이름 기억은 기기별 localStorage 유지

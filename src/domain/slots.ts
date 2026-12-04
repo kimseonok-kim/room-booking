@@ -47,3 +47,20 @@ export function formatDateLabel(dateKey: string): string {
   const wd = WEEKDAYS[new Date(y, m - 1, d).getDay()]
   return `${dateKey.replaceAll('-', '.')} (${wd})`
 }
+
+/** now가 속한 30분 슬롯의 시작 시각 "HH:mm" (내림) */
+export function currentSlotStart(now: Date): string {
+  const m = now.getHours() * 60 + now.getMinutes()
+  return minutesToTime(m - (m % SLOT_MINUTES))
+}
+
+/**
+ * 지난 슬롯인가: 과거 날짜는 전부, 오늘은 현재 슬롯보다 앞선 칸.
+ * (현재 진행 중인 슬롯은 예약 가능 — 13:47이면 13:30 칸은 열려 있음)
+ */
+export function isPastSlot(dateKey: string, slot: string, now: Date): boolean {
+  const today = toDateKey(now)
+  if (dateKey < today) return true
+  if (dateKey > today) return false
+  return timeToMinutes(slot) < timeToMinutes(currentSlotStart(now))
+}
