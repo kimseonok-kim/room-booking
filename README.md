@@ -195,3 +195,4 @@ mockups/        디자인 확인용 정적 목업 (시안 A)
 - [요구사항](docs/01-requirements.md)
 - [사용 흐름 · 화면 설계](docs/02-flow-design.md)
 - [구현 계획](docs/03-plan.md)
+- [사용자 매뉴얼 (Word)](docs/사용자매뉴얼.docx): 사용자용 예약·수정·취소 방법, 규칙, 문제 해결
