@@ -1,0 +1,40 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+button { font: inherit; }
+
+.app { display: grid; grid-template-columns: var(--sidebar-w) 1fr; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.brand { font-weight: 700; letter-spacing: .08em; color: var(--primary); font-size: 12px; }
+.now-head { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--free-dot); }
+.placeholder { color: var(--muted); font-size: 12px; border: 1px dashed var(--border); border-radius: 6px; padding: 12px; background: #fff; }
+.booker { margin-top: auto; border-top: 1px solid var(--border); padding-top: 12px; color: var(--muted); }
+
+/* Buttons */
+.btn { border: 1px solid var(--primary); background: #fff; color: var(--primary); border-radius: 4px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+.btn.primary { background: var(--primary); color: #fff; }
+.icon-btn { border: 1px solid var(--border); background: #fff; border-radius: 4px; width: 28px; height: 28px; cursor: pointer; }
+
+/* Main */
+.main { display: flex; flex-direction: column; min-width: 0; }
+.datenav { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.datenav .date { font-size: 15px; font-weight: 600; min-width: 150px; text-align: center; }
+
+/* Grid */
+.grid-wrap { overflow: auto; flex: 1; }
+.grid { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 640px; table-layout: fixed; }
+.grid th, .grid td { border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 0; }
+.grid thead th { position: sticky; top: 0; background: #fff; z-index: 2; padding: 8px; text-align: left; font-weight: 600; }
+.grid thead th small { display: block; color: var(--muted); font-weight: 400; }
+.grid .time { width: 60px; position: sticky; left: 0; background: #fff; z-index: 1; color: var(--muted); font-size: 11px; text-align: right; padding: 0 6px; vertical-align: top; }
+.grid thead th.time { z-index: 3; }
+.grid td.cell { height: var(--row-h); cursor: pointer; }
+.grid td.cell:hover { background: #eef4ff; }
+.grid td.cell.hour { border-bottom-style: dashed; }

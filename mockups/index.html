@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>회의실 예약 — 시안 A 목업 (정적)</title>
+<!-- 작성자: kimseonok · 정적 목업: 저장 기능 없음, 샘플 데이터 -->
+<style>
+  :root {
+    --bg: #ffffff; --surface: #f5f7fa; --border: #e1e5eb;
+    --text: #1f2937; --muted: #6b7280; --primary: #1e3a5f;
+    --booked: #dbeafe; --booked-line: #3b82f6; --selecting: #bfdbfe;
+    --past: #f3f4f6; --free-dot: #16a34a;
+    --row-h: 28px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.4 system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; color: var(--text); background: var(--bg); }
+  .app { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .brand { font-weight: 700; letter-spacing: .08em; color: var(--primary); font-size: 12px; }
+  .now-head { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--free-dot); }
+  .count { margin-left: auto; background: var(--primary); color: #fff; border-radius: 10px; padding: 0 8px; font-size: 12px; }
+  .now-sub { color: var(--muted); font-size: 12px; margin-top: -8px; }
+  .free-item { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 10px; }
+  .free-item .row { display: flex; justify-content: space-between; }
+  .free-item .name { font-weight: 600; }
+  .free-item .until { color: var(--muted); font-size: 12px; margin: 2px 0 8px; }
+  .btns { display: flex; gap: 6px; }
+  .btn { border: 1px solid var(--primary); background: #fff; color: var(--primary); border-radius: 4px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+  .btn.primary { background: var(--primary); color: #fff; }
+  .btn:disabled { opacity: .35; cursor: not-allowed; }
+  .booker { margin-top: auto; border-top: 1px solid var(--border); padding-top: 12px; color: var(--muted); }
+  .booker b { color: var(--text); }
+
+  /* Main */
+  .main { display: flex; flex-direction: column; min-width: 0; }
+  .datenav { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  .datenav .date { font-size: 15px; font-weight: 600; min-width: 150px; text-align: center; }
+  .icon-btn { border: 1px solid var(--border); background: #fff; border-radius: 4px; width: 28px; height: 28px; cursor: pointer; }
+  .legend { margin-left: auto; display: flex; gap: 12px; color: var(--muted); font-size: 12px; }
+  .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; border: 1px solid var(--border); }
+  .lg-free::before { background: #fff; } .lg-booked::before { background: var(--booked) !important; border-color: var(--booked-line) !important; } .lg-past::before { background: var(--past) !important; }
+
+  .grid-wrap { overflow: auto; flex: 1; }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 640px; table-layout: fixed; }
+  th, td { border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 0; }
+  thead th { position: sticky; top: 0; background: #fff; z-index: 2; padding: 8px; text-align: left; font-weight: 600; }
+  thead th small { display: block; color: var(--muted); font-weight: 400; }
+  .time { width: 60px; position: sticky; left: 0; background: #fff; z-index: 1; color: var(--muted); font-size: 11px; text-align: right; padding: 0 6px; vertical-align: top; }
+  thead th.time { z-index: 3; }
+  td.cell { height: var(--row-h); cursor: pointer; }
+  td.cell:hover { background: #eef4ff; }
+  td.half { border-bottom-style: dashed; }
+  td.past { background: var(--past); cursor: not-allowed; }
+  td.past:hover { background: var(--past); }
+  td.selecting { background: repeating-linear-gradient(45deg, var(--selecting) 0 6px, #dbeafe 6px 12px); }
+  td.booked { padding: 2px; vertical-align: top; cursor: pointer; }
+  .block { height: 100%; background: var(--booked); border-left: 3px solid var(--booked-line); border-radius: 3px; padding: 3px 6px; overflow: hidden; }
+  .block b { display: block; font-size: 12px; }
+  .block span { color: var(--muted); font-size: 11px; }
+  .now-line td { box-shadow: inset 0 2px 0 #ef4444; }
+
+  /* Modal */
+  .overlay { position: fixed; inset: 0; background: rgba(15,23,42,.35); display: none; align-items: center; justify-content: center; z-index: 10; }
+  .overlay.open { display: flex; }
+  .modal { background: #fff; border-radius: 8px; width: 340px; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+  .modal h3 { margin: 0 0 4px; font-size: 15px; }
+  .modal .meta { color: var(--muted); margin-bottom: 12px; }
+  .modal label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+  .modal input { width: 100%; padding: 7px 8px; border: 1px solid var(--border); border-radius: 4px; font: inherit; }
+  .modal .actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 16px; }
+  .btn.danger { border-color: #dc2626; color: #dc2626; }
+
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--primary); color: #fff; padding: 8px 14px; border-radius: 6px; display: none; z-index: 20; }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { border-right: 0; border-bottom: 1px solid var(--border); }
+    .free-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+    .booker { margin-top: 0; }
+    .legend { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">ROOM BOOKING</div>
+    <div class="now-head"><span class="dot"></span>지금 빈 방 <span class="count" id="freeCount">2</span></div>
+    <div class="now-sub">13:47 기준 · 13:30 슬롯</div>
+    <div class="free-list" id="freeList"></div>
+    <div class="booker">예약자: <b>홍길동</b> ✎</div>
+  </aside>
+
+  <main class="main">
+    <div class="datenav">
+      <button class="icon-btn" aria-label="이전 날">◀</button>
+      <div class="date">2026.12.04 (금)</div>
+      <button class="icon-btn" aria-label="다음 날">▶</button>
+      <button class="btn">오늘</button>
+      <div class="legend"><span class="lg-free">빈</span><span class="lg-booked">예약됨</span><span class="lg-past">지남</span></div>
+    </div>
+    <div class="grid-wrap"><table id="grid"></table></div>
+  </main>
+</div>
+
+<div class="overlay" id="bookModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>새 예약</h3>
+    <div class="meta" id="bookMeta"></div>
+    <label>회의 제목 *</label><input id="titleInput" placeholder="예: 주간 회의" />
+    <label>예약자 *</label><input value="홍길동" />
+    <div class="actions"><button class="btn" data-close>취소</button><button class="btn primary" id="saveBtn">예약</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="detailModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="dTitle"></h3>
+    <div class="meta" id="dMeta"></div>
+    <div class="actions"><button class="btn danger" data-close>예약 취소</button><button class="btn primary" data-close>닫기</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ---- 샘플 데이터 (목업 전용) ----
+  const rooms = [
+    { id: 'r1', name: '대회의실', cap: 12, eq: 'TV·화상' },
+    { id: 'r2', name: '중회의실', cap: 8, eq: 'TV' },
+    { id: 'r3', name: '소회의실 A', cap: 4, eq: '-' },
+    { id: 'r4', name: '소회의실 B', cap: 4, eq: '화이트보드' },
+  ];
+  const bookings = [
+    { room: 'r2', s: '09:00', e: '10:00', title: '주간회의', who: '이영희' },
+    { room: 'r1', s: '10:00', e: '11:30', title: '고객 미팅', who: '박민수' },
+    { room: 'r4', s: '10:00', e: '10:30', title: '1on1', who: '최지은' },
+    { room: 'r1', s: '13:00', e: '15:00', title: '분기 리뷰', who: '정우성' },
+    { room: 'r3', s: '13:30', e: '14:30', title: '디자인 싱크', who: '한소희' },
+    { room: 'r4', s: '14:30', e: '15:30', title: '채용 인터뷰', who: '홍길동' },
+    { room: 'r2', s: '16:00', e: '17:00', title: '스프린트 계획', who: '이영희' },
+  ];
+  const NOW_SLOT = '13:30';
+  const slots = [];
+  for (let h = 9; h < 19; h++) for (const m of ['00', '30']) slots.push(`${String(h).padStart(2, '0')}:${m}`);
+  const idx = t => slots.indexOf(t);
+
+  // ---- 그리드 ----
+  const grid = document.getElementById('grid');
+  let html = '<thead><tr><th class="time"></th>' +
+    rooms.map(r => `<th>${r.name}<small>${r.cap}인 · ${r.eq}</small></th>`).join('') + '</tr></thead><tbody>';
+  const covered = {};
+  slots.forEach((t, i) => {
+    const cls = t === NOW_SLOT ? ' class="now-line"' : '';
+    html += `<tr${cls}><td class="time">${t.endsWith('00') ? t : ''}</td>`;
+    rooms.forEach(r => {
+      if (covered[r.id + i]) return;
+      const b = bookings.find(b => b.room === r.id && b.s === t);
+      if (b) {
+        const span = idx(b.e === '19:00' ? '18:30' : b.e) - i + (b.e === '19:00' ? 1 : 0);
+        for (let k = 1; k < span; k++) covered[r.id + (i + k)] = true;
+        html += `<td class="booked" rowspan="${span}" data-b='${JSON.stringify({ ...b, rn: r.name })}'><div class="block"><b>${b.title}</b><span>${b.who} · ${b.s}–${b.e}</span></div></td>`;
+      } else {
+        const past = i < idx(NOW_SLOT);
+        const sel = r.id === 'r2' && (t === '11:00' || t === '11:30');
+        html += `<td class="cell${t.endsWith('00') ? ' half' : ''}${past ? ' past' : ''}${sel ? ' selecting' : ''}" data-room="${r.name}" data-t="${t}" aria-label="${r.name} ${t} ${past ? '지난' : '빈'} 슬롯"></td>`;
+      }
+    });
+    html += '</tr>';
+  });
+  grid.innerHTML = html + '</tbody>';
+
+  // ---- 지금 빈 방 ----
+  const until = r => {
+    const next = bookings.filter(b => b.room === r.id && idx(b.s) > idx(NOW_SLOT)).sort((a, b) => idx(a.s) - idx(b.s))[0];
+    return next ? next.s : '19:00';
+  };
+  const busyNow = r => bookings.some(b => b.room === r.id && idx(b.s) <= idx(NOW_SLOT) && idx(NOW_SLOT) < (b.e === '19:00' ? 20 : idx(b.e)));
+  const free = rooms.filter(r => !busyNow(r));
+  document.getElementById('freeCount').textContent = free.length;
+  document.getElementById('freeList').innerHTML = free.map(r => {
+    const u = until(r), mins = (idx(u === '19:00' ? '18:30' : u) + (u === '19:00' ? 1 : 0) - idx(NOW_SLOT)) * 30;
+    return `<div class="free-item"><div class="row"><span class="name">${r.name}</span><span>${r.cap}인</span></div>
+      <div class="until">~${u}까지 (${mins}분 여유)</div>
+      <div class="btns"><button class="btn primary" data-quick="${r.name}|30">30분</button><button class="btn" data-quick="${r.name}|60" ${mins < 60 ? 'disabled' : ''}>1시간</button></div></div>`;
+  }).join('');
+
+  // ---- 인터랙션 (목업: 저장 없음) ----
+  const open = id => document.getElementById(id).classList.add('open');
+  const closeAll = () => document.querySelectorAll('.overlay').forEach(o => o.classList.remove('open'));
+  const toast = msg => { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2500); };
+
+  document.addEventListener('click', e => {
+    const cell = e.target.closest('td.cell:not(.past)');
+    const booked = e.target.closest('td.booked');
+    const quick = e.target.closest('[data-quick]');
+    if (cell) {
+      const end = slots[idx(cell.dataset.t) + 1] || '19:00';
+      document.getElementById('bookMeta').textContent = `${cell.dataset.room} · 12/04 (금) ${cell.dataset.t}–${end}`;
+      open('bookModal'); setTimeout(() => document.getElementById('titleInput').focus(), 0);
+    } else if (booked) {
+      const b = JSON.parse(booked.dataset.b);
+      document.getElementById('dTitle').textContent = b.title;
+      document.getElementById('dMeta').textContent = `${b.rn} · 12/04 (금) ${b.s}–${b.e} · 예약자 ${b.who}`;
+      open('detailModal');
+    } else if (quick) {
+      const [name, m] = quick.dataset.quick.split('|');
+      toast(`${name} 13:30–${m === '30' ? '14:00' : '14:30'} 예약됨 (목업)`);
+    } else if (e.target.matches('[data-close]') || e.target.classList.contains('overlay')) {
+      closeAll();
+    } else if (e.target.id === 'saveBtn') {
+      closeAll(); toast('예약됨 (목업 — 저장되지 않음)');
+    }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+</script>
+</body>
+</html>

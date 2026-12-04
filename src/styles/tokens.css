@@ -1,0 +1,15 @@
+:root {
+  --bg: #ffffff;
+  --surface: #f5f7fa;
+  --border: #e1e5eb;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --primary: #1e3a5f;
+  --booked: #dbeafe;
+  --booked-line: #3b82f6;
+  --selecting: #bfdbfe;
+  --past: #f3f4f6;
+  --free-dot: #16a34a;
+  --row-h: 28px;
+  --sidebar-w: 260px;
+}
