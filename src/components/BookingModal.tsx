@@ -9,16 +9,15 @@ interface Props {
   date: string
   start: string
   bookings: Booking[]
-  defaultName: string
   onSubmit: (input: NewBooking) => Promise<ValidationError | null>
   onClose: () => void
 }
 
-export function BookingModal({ room, date, start, bookings, defaultName, onSubmit, onClose }: Props) {
+export function BookingModal({ room, date, start, bookings, onSubmit, onClose }: Props) {
   const endOptions = availableEndTimes(room.id, date, start, bookings)
   const [end, setEnd] = useState(endOptions[0] ?? start)
   const [title, setTitle] = useState('')
-  const [name, setName] = useState(defaultName)
+  const [name, setName] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const titleRef = useRef<HTMLInputElement>(null)
@@ -62,6 +61,7 @@ export function BookingModal({ room, date, start, bookings, defaultName, onSubmi
         <label htmlFor="bk-title">회의 제목 *</label>
         <input
           id="bk-title"
+          autoComplete="off"
           ref={titleRef}
           value={title}
           maxLength={50}
@@ -73,6 +73,7 @@ export function BookingModal({ room, date, start, bookings, defaultName, onSubmi
         <label htmlFor="bk-name">예약자 *</label>
         <input
           id="bk-name"
+          autoComplete="off"
           value={name}
           maxLength={20}
           placeholder="이름"

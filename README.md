@@ -51,7 +51,7 @@ npm run build   # 프로덕션 빌드
 src/
   components/   Sidebar, DateNav, BookingGrid 등 화면 컴포넌트
   domain/       회의실 목록, 슬롯·날짜 계산 (순수 함수 + 테스트)
-  hooks/        useBookings(Supabase 조회·저장·취소·실시간), useBookerName(이름 기억), useNow(현재 시각)
+  hooks/        useBookings(Supabase 조회·저장·취소·실시간), useNow(현재 시각)
   lib/          Supabase 클라이언트
 supabase/       schema.sql (테이블·제약·정책)
   styles/       색상 토큰, 전역 CSS
@@ -102,7 +102,7 @@ mockups/        디자인 확인용 정적 목업 (시안 A)
 - 아직 안 되는 것: 드래그 선택(M3, 보류), 사이드바 빈 방 목록·즉시 예약(M5)
 
 ### M4.5 Supabase 전환 내용
-- 저장소를 localStorage → Supabase `public.bookings`로 변경 (예약자 이름 기억만 기기별 localStorage)
+- 저장소를 localStorage → Supabase `public.bookings`로 변경
 - 겹치는 예약은 화면에서 미리 막고, 동시에 같은 칸을 잡는 경우는 DB 제약(`no_overlap`)이 거부 → "방금 다른 사람이 예약했을 수 있어요" 안내
 - Realtime 구독으로 다른 사람의 예약·취소가 새로고침 없이 반영
 - 로그인 없음: RLS 정책으로 누구나 조회·예약·취소 가능, 수정은 불가
@@ -111,9 +111,14 @@ mockups/        디자인 확인용 정적 목업 (시안 A)
 - 연결 확인 중 발견: 새 프로젝트는 테이블 권한이 자동 부여되지 않아 `schema.sql`에 `grant` 문 추가 (위 '문제 해결' 참고)
 - 검증: 단위 테스트 18개 통과 (DB 행 변환 추가), 타입 검사·빌드 성공
 
+### 변경: 새 예약 입력 초기화 (사용자 요청)
+- 새 예약 창은 항상 빈 칸으로 시작 (예약자 이름 자동 채움 제거, 사이드바 예약자 표시 제거)
+- 브라우저 자동완성으로 이전 입력값이 뜨지 않도록 `autoComplete="off"`
+- 칸을 바꿔 열면 입력 창을 새로 만들어 이전 값이 남지 않음
+
 ## 주요 가정
 
-- 로그인 없음 — 예약 시 이름 입력, 다음부터 자동 채움
+- 로그인 없음 — 예약할 때마다 이름 입력 (이전 입력값을 채우지 않음)
 - 운영 시간 09:00~19:00, 30분 단위
 - 회의실은 고정 4개 (대회의실, 중회의실, 소회의실 A, 소회의실 B)
 - 지난 시간은 예약 불가, 취소는 누구나 가능 (확인 창 표시)

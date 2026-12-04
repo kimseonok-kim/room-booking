@@ -7,7 +7,6 @@ import { Sidebar } from './components/Sidebar'
 import type { Booking, NewBooking } from './domain/bookings'
 import { ROOMS, type Room } from './domain/rooms'
 import { addDays, toDateKey } from './domain/slots'
-import { useBookerName } from './hooks/useBookerName'
 import { useBookings } from './hooks/useBookings'
 import { useNow } from './hooks/useNow'
 import { supabase } from './lib/supabase'
@@ -34,7 +33,6 @@ function BookingApp() {
   const now = useNow()
   const [dateKey, setDateKey] = useState(() => toDateKey(new Date()))
   const { bookings, loading, loadError, addBooking, removeBooking } = useBookings(dateKey)
-  const [bookerName, saveBookerName] = useBookerName()
   const [draft, setDraft] = useState<{ room: Room; start: string } | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
@@ -44,10 +42,7 @@ function BookingApp() {
 
   const handleSubmit = async (input: NewBooking) => {
     const error = await addBooking(input)
-    if (!error) {
-      saveBookerName(input.bookerName)
-      setDraft(null)
-    }
+    if (!error) setDraft(null)
     return error
   }
 
@@ -59,7 +54,7 @@ function BookingApp() {
 
   return (
     <div className="app">
-      <Sidebar bookerName={bookerName} />
+      <Sidebar />
       <main className="main">
         <DateNav
           dateKey={dateKey}
@@ -87,11 +82,11 @@ function BookingApp() {
 
       {draft && (
         <BookingModal
+          key={`${draft.room.id}|${draft.start}|${dateKey}`}
           room={draft.room}
           date={dateKey}
           start={draft.start}
           bookings={bookings}
-          defaultName={bookerName}
           onSubmit={handleSubmit}
           onClose={closeDraft}
         />
