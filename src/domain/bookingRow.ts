@@ -37,5 +37,18 @@ export function toInsert(input: NewBooking) {
   }
 }
 
+/** 수정 가능한 컬럼만 (회의실·날짜는 바꿀 수 없음) */
+export function toUpdate(input: Pick<NewBooking, 'start' | 'end' | 'title' | 'bookerName'>) {
+  return {
+    start_time: input.start,
+    end_time: input.end,
+    title: input.title.trim(),
+    booker_name: input.bookerName.trim(),
+  }
+}
+
+/** Postgres insufficient_privilege — 테이블 권한 없음 */
+export const PG_INSUFFICIENT_PRIVILEGE = '42501'
+
 /** Postgres exclusion_violation — 겹치는 예약 */
 export const PG_EXCLUSION_VIOLATION = '23P01'
