@@ -7,7 +7,7 @@ body {
 }
 button { font: inherit; }
 
-.app { display: grid; grid-template-columns: var(--sidebar-w) 1fr; min-height: 100vh; }
+.app { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100vh; }
 
 /* Sidebar */
 .sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
@@ -15,7 +15,6 @@ button { font: inherit; }
 .now-head { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--free-dot); }
 .placeholder { color: var(--muted); font-size: 12px; border: 1px dashed var(--border); border-radius: 6px; padding: 12px; background: #fff; }
-.booker { margin-top: auto; border-top: 1px solid var(--border); padding-top: 12px; color: var(--muted); }
 
 /* Buttons */
 .btn { border: 1px solid var(--primary); background: #fff; color: var(--primary); border-radius: 4px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
@@ -48,7 +47,6 @@ button { font: inherit; }
 .block { height: 100%; min-height: calc(var(--row-h) - 4px); background: var(--booked); border-left: 3px solid var(--booked-line); border-radius: 3px; padding: 3px 6px; overflow: hidden; }
 .block b { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .block span { color: var(--muted); font-size: 11px; white-space: nowrap; }
-.booker b { color: var(--text); }
 
 /* Modal */
 .overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, .35); display: flex; align-items: center; justify-content: center; z-index: 10; padding: 16px; }
@@ -88,3 +86,68 @@ button.block:hover, button.block:focus-visible { filter: brightness(.96); outlin
 .setup h2 { margin-top: 0; color: var(--primary); }
 .setup pre { background: var(--surface); padding: 12px; border-radius: 4px; overflow: auto; }
 .setup code { background: var(--surface); padding: 1px 4px; border-radius: 3px; }
+
+/* 사이드바 예약 목록 */
+.booking-list { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.section-head { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; border-top: 1px solid var(--border); padding-top: 14px; }
+.section-head .count { margin-left: auto; background: var(--primary); color: #fff; border-radius: 10px; padding: 0 8px; font-size: 12px; font-weight: 500; }
+.section-sub { color: var(--muted); font-size: 12px; margin-top: -4px; }
+.booking-list ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: calc(100vh - 260px); }
+.list-item { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; background: #fff; border: 1px solid var(--border); border-left: 3px solid var(--booked-line); border-radius: 4px; padding: 8px 10px; cursor: pointer; font: inherit; color: inherit; }
+.list-item:hover, .list-item:focus-visible { border-color: var(--booked-line); outline: none; background: #f8fbff; }
+.list-item.ended { opacity: .55; border-left-color: var(--border); }
+.list-item.ongoing { border-left-color: var(--free-dot); }
+.li-time { font-size: 12px; color: var(--primary); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.li-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.li-meta { font-size: 12px; color: var(--muted); }
+.badge { font-style: normal; font-size: 10px; font-weight: 600; color: #fff; background: var(--free-dot); border-radius: 8px; padding: 0 6px; }
+
+/* 수정 모달 */
+.notice { background: var(--surface); color: var(--muted); font-size: 12px; padding: 6px 8px; border-radius: 4px; margin: 0 0 4px; }
+.actions .push-left { margin-right: auto; }
+.modal input[readonly] { background: var(--surface); color: var(--muted); }
+
+/* M5: 지금 빈 방 */
+.now-free { display: flex; flex-direction: column; gap: 8px; }
+.now-head .count { margin-left: auto; background: var(--primary); color: #fff; border-radius: 10px; padding: 0 8px; font-size: 12px; font-weight: 500; }
+.free-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+.free-item { background: #fff; border: 1px solid var(--border); border-left: 3px solid var(--free-dot); border-radius: 6px; padding: 10px; }
+.free-row { display: flex; justify-content: space-between; }
+.free-name { font-weight: 600; }
+.free-cap { color: var(--muted); font-size: 12px; }
+.free-until { color: var(--muted); font-size: 12px; margin: 2px 0 8px; }
+.btns { display: flex; gap: 6px; }
+
+/* M6: 알림 메시지 */
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 16px); background: var(--primary); color: #fff; padding: 9px 16px; border-radius: 6px; font-size: 13px; box-shadow: 0 6px 20px rgba(0, 0, 0, .18); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 20; max-width: calc(100vw - 32px); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* M6: 키보드 포커스가 잘 보이게 */
+.btn:focus-visible, .icon-btn:focus-visible { outline: 2px solid var(--booked-line); outline-offset: 2px; }
+
+/* M6: 반응형 — 900px 미만은 사이드바를 위로 */
+@media (max-width: 899px) {
+  .app { grid-template-columns: minmax(0, 1fr); min-height: auto; }
+  .sidebar { min-width: 0; }
+  .sidebar { border-right: 0; border-bottom: 1px solid var(--border); padding: 12px; gap: 10px; }
+  .free-list { flex-direction: row; overflow-x: auto; max-height: none; padding-bottom: 4px; scroll-snap-type: x mandatory; }
+  .free-item { flex: 0 0 210px; scroll-snap-align: start; }
+  .booking-list ul { max-height: 220px; }
+  .grid-area { min-height: 60vh; }
+  .grid-wrap { -webkit-overflow-scrolling: touch; }
+}
+
+/* 휴대폰 폭 */
+@media (max-width: 480px) {
+  .datenav { padding: 8px 12px; gap: 6px; }
+  .datenav .date { min-width: 0; flex: 1; font-size: 14px; }
+  .grid { min-width: 520px; }
+  .grid .time { width: 48px; }
+  .grid thead th { padding: 6px; font-size: 12px; }
+  .btn { padding: 6px 12px; }
+  .modal { padding: 16px; }
+  .modal input, .modal select { font-size: 16px; }
+}
+
+/* 넓은 내용(그리드 표, 가로 스크롤 카드)이 페이지 전체 폭을 늘리지 않게 */
+.grid-wrap, .now-free, .booking-list, .free-list { min-width: 0; }

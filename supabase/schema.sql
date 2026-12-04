@@ -28,19 +28,23 @@ create table if not exists public.bookings (
 
 create index if not exists bookings_date_idx on public.bookings (date);
 
--- 로그인 없이 사용: 누구나 조회·예약·취소 가능 (수정은 불가)
+-- 로그인 없이 사용: 누구나 조회·예약·수정·취소 가능
 -- 최근 Supabase 프로젝트는 새 테이블에 API 역할 권한을 자동으로 주지 않으므로 명시한다
 grant select, insert, delete on public.bookings to anon, authenticated;
+-- 수정은 시간·제목·예약자만 (회의실·날짜·id는 바꿀 수 없음)
+grant update (start_time, end_time, title, booker_name) on public.bookings to anon, authenticated;
 
 alter table public.bookings enable row level security;
 
 drop policy if exists "anyone can read"   on public.bookings;
 drop policy if exists "anyone can insert" on public.bookings;
 drop policy if exists "anyone can delete" on public.bookings;
+drop policy if exists "anyone can update" on public.bookings;
 
 create policy "anyone can read"   on public.bookings for select to anon, authenticated using (true);
 create policy "anyone can insert" on public.bookings for insert to anon, authenticated with check (true);
 create policy "anyone can delete" on public.bookings for delete to anon, authenticated using (true);
+create policy "anyone can update" on public.bookings for update to anon, authenticated using (true) with check (true);
 
 -- 실시간 반영
 do $$
